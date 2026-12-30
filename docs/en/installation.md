@@ -114,4 +114,4 @@ Troubleshooting details: [Usage guide — Troubleshooting](usage.md#troubleshoot
 
 ---
 
-[Documentation index](../../README.en.md#documentation) · [Usage guide](usage.md)
+[Documentation index](../../README.md#documentation) · [Usage guide](usage.md)

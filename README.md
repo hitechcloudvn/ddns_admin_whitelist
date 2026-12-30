@@ -1,117 +1,107 @@
-<div align="center">
+<p align="center"><img src="docs/presentation/images/banner-en.png" alt="DDNS Admin Whitelist: WHMCS addon that keeps the admin login allowlist in step with a changing home or office IP"></p>
 
 # DDNS Admin Whitelist
 
-**Addon WHMCS tự động phân giải hostname DDNS và cập nhật an toàn whitelist IP đăng nhập admin**
+**English** · [Tiếng Việt](README.vi.md)
 
-**Tiếng Việt** | [English](README.en.md)
+WHMCS can limit admin logins to known IP addresses, which is awkward when your office line gets a new address every few days. This addon looks up your dynamic DNS hostnames every 15 to 30 minutes and updates only its own entries in the allowlist. When DNS fails, it keeps the last known address.
 
-[![License](https://img.shields.io/badge/License-Source--Available%20Non--Commercial-red?style=flat-square)](LICENSE)
-[![WHMCS](https://img.shields.io/badge/WHMCS-8.0%2B-0073AA?style=flat-square)](docs/vi/huong-dan-cai-dat.md)
-[![PHP](https://img.shields.io/badge/PHP-7.4%2B-777BB4?style=flat-square&logo=php&logoColor=white)](https://www.php.net)
-[![CI](https://img.shields.io/github/actions/workflow/status/hitechcloudvn/ddns_admin_whitelist/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/hitechcloudvn/ddns_admin_whitelist/actions/workflows/ci.yml)
-[![Made in Vietnam](https://img.shields.io/badge/Made%20in-Vietnam-DA251D?style=flat-square)](https://hitechcloud.vn)
+**Showcase**: [features, flow, components](docs/presentation/SHOWCASE.md) · **Overview deck**: [PowerPoint](docs/presentation/ddns_admin_whitelist-en.pptx), [PDF](docs/presentation/ddns_admin_whitelist-en.pdf)
 
-[Giới thiệu](#giới-thiệu) · [Tính năng](#tính-năng) · [Cài đặt nhanh](#cài-đặt-nhanh) · [Tài liệu](#tài-liệu) · [Giấy phép](#giấy-phép) · [Hỗ trợ](#hỗ-trợ)
+<p align="center"><img src="docs/presentation/images/features-en.png" alt="What the addon takes care of: Hostname lookup; Tagged entries; No duplicates; Lifts bans; On schedule; Activity log"></p>
 
-</div>
+## How it works
 
----
+<p align="center"><img src="docs/presentation/images/flow-en.png" alt="Cron → Look up → Compare → Update"></p>
 
-## Giới thiệu
+## Introduction
 
-**DDNS Admin Whitelist** là addon module cho WHMCS: cứ mỗi 15–30 phút, module phân giải các hostname DDNS của bạn và cập nhật **an toàn** danh sách IP được phép đăng nhập admin (`WhitelistedIPs`) với địa chỉ IPv4 công khai mới nhất.
+**DDNS Admin Whitelist** is an addon module for WHMCS: every 15–30 minutes it resolves your DDNS hostnames and **safely** updates the admin login IP whitelist (`WhitelistedIPs`) with the latest public IPv4 addresses.
 
-Module chỉ quản lý các mục được đánh dấu `[ddns_admin_whitelist:<id>]`, **giữ nguyên** mọi mục whitelist nhập tay, không bao giờ xoá trắng `WhitelistedIPs`, và giữ IP gần nhất khi phân giải DNS thất bại — tránh bị khoá ngoài admin.
+The module only manages entries tagged `[ddns_admin_whitelist:<id>]`, **preserves** every manually added entry, never clears `WhitelistedIPs`, and keeps the last known IP when DNS resolution fails - so a failed lookup does not lock you out of admin.
 
-- Kho mã nguồn: [github.com/hitechcloudvn/ddns_admin_whitelist](https://github.com/hitechcloudvn/ddns_admin_whitelist)
-- Gương GitLab: [gitlab.com/hitechcloudvn/ddns_admin_whitelist](https://gitlab.com/hitechcloudvn/ddns_admin_whitelist)
+- Source repository: [github.com/hitechcloudvn/ddns_admin_whitelist](https://github.com/hitechcloudvn/ddns_admin_whitelist)
+- GitLab mirror: [gitlab.com/hitechcloudvn/ddns_admin_whitelist](https://gitlab.com/hitechcloudvn/ddns_admin_whitelist)
 
-## Tính năng
+## Features
 
 | | |
-|---|---|
-| ✅ Phân giải DNS A tự động | Resolves public IPv4 via `dns_get_record` with `gethostbynamel` fallback |
-| ✅ Cập nhật whitelist có kiểm soát | Chỉ thêm/sửa mục có đánh dấu của module; giữ nguyên mục nhập tay |
-| ✅ An toàn khi DNS lỗi | Giữ IP gần nhất, ghi log, không xoá whitelist |
-| ✅ Chống trùng IP | Bỏ qua hostname nếu IP đã thuộc hostname khác đang bật |
-| ✅ Tự gỡ chặn IP | Xoá dòng khớp trong `tblbannedips` sau khi whitelist thành công |
-| ✅ Kiểm tra theo lịch | Hook `AfterCronJob`, khoảng kiểm tra ép trong 15–30 phút |
-| ✅ Giao diện admin song ngữ | Tiếng Việt / English, chọn trong cấu hình module |
-| ✅ Nhật ký hoạt động | Bảng log chi tiết + dọn log theo số ngày |
-| ✅ Bảo mật biểu mẫu | CSRF token qua `check_token`, escape toàn bộ HTML đầu ra |
+| --- | --- |
+| Automatic DNS A resolution | Resolves public IPv4 via `dns_get_record` with `gethostbynamel` fallback |
+| Controlled whitelist updates | Only adds/edits module-tagged entries; manual entries untouched |
+| Safe on DNS failure | Keeps the last known IP, logs the event, never wipes the whitelist |
+| IP de-duplication | Skips a hostname if its IP already belongs to another enabled hostname |
+| Automatic unban | Removes matching rows from `tblbannedips` after a successful whitelist |
+| Scheduled checks | `AfterCronJob` hook; check interval enforced within 15–30 minutes |
+| Bilingual admin UI | Vietnamese / English, selectable in the module configuration |
+| Activity log | Detailed log table + prune logs by age |
+| Form security | CSRF tokens via `check_token`, all HTML output escaped |
 
-## Hỗ trợ nền tảng
+## Platform support
 
-| Nền tảng | Phiên bản | Ghi chú |
+| Platform | Version | Notes |
 |---|---|---|
-| WHMCS | 8.0 trở lên | Addon module + hook `AfterCronJob` |
-| PHP | 7.4 – 8.3 | Đã kiểm chứng cú pháp qua CI matrix |
-| MySQL / MariaDB | Theo WHMCS | Tự tạo bảng `mod_ddns_admin_whitelist_*` khi kích hoạt |
+| WHMCS | 8.0+ | Addon module + `AfterCronJob` hook |
+| PHP | 7.4 – 8.3 | Syntax verified via CI matrix |
+| MySQL / MariaDB | As per WHMCS | `mod_ddns_admin_whitelist_*` tables created on activation |
 
-## Cấu trúc repo
+## Repository layout
 
 ```text
 ddns_admin_whitelist/
-├── ddns_admin_whitelist.php   # Module chính / Main addon module
-├── hooks.php                  # Hook AfterCronJob / AfterCronJob hook
-├── lang/                      # Ngôn ngữ giao diện EN + VI / UI language files
+├── ddns_admin_whitelist.php   # Main addon module
+├── hooks.php                  # AfterCronJob hook
+├── lang/                      # UI language files (EN + VI)
 ├── docs/
-│   ├── vi/                    # Tài liệu tiếng Việt
+│   ├── vi/                    # Vietnamese documentation
 │   └── en/                    # English documentation
-├── .github/workflows/         # CI + Release trên GitHub Actions
-└── .gitlab-ci.yml             # Gương CI/CD trên GitLab
+├── .github/workflows/         # CI + Release on GitHub Actions
+└── .gitlab-ci.yml             # GitLab CI/CD mirror
 ```
 
-## Cài đặt nhanh
+## Quick install
 
-1. Tải bản phát hành mới nhất từ [Releases](https://github.com/hitechcloudvn/ddns_admin_whitelist/releases).
-2. Giải nén và sao chép thư mục vào `modules/addons/ddns_admin_whitelist/`.
-3. Vào **WHMCS Admin → System → Addon Modules**, kích hoạt **DDNS Admin Whitelist**.
-4. Thêm hostname DDNS của bạn, đặt khoảng kiểm tra (15–30 phút), nhấn **Add & Check Now**.
-5. Đảm bảo cron của WHMCS chạy bình thường — hook `AfterCronJob` sẽ tự kiểm tra theo lịch.
+1. Download the latest release from [Releases](https://github.com/hitechcloudvn/ddns_admin_whitelist/releases).
+2. Extract and copy the folder into `modules/addons/ddns_admin_whitelist/`.
+3. Go to **WHMCS Admin → System → Addon Modules** and activate **DDNS Admin Whitelist**.
+4. Add your DDNS hostnames, set the check interval (15–30 minutes), and click **Add & Check Now**.
+5. Make sure the WHMCS cron runs normally - the `AfterCronJob` hook will perform scheduled checks automatically.
 
-Chi tiết: [docs/vi/huong-dan-cai-dat.md](docs/vi/huong-dan-cai-dat.md) · [docs/vi/huong-dan-su-dung.md](docs/vi/huong-dan-su-dung.md)
+Details: [docs/en/installation.md](docs/en/installation.md) · [docs/en/usage.md](docs/en/usage.md)
 
-## Tài liệu
+## Documentation
 
-| Tài liệu | Mô tả |
+| Document | Description |
 |---|---|
-| [Hướng dẫn cài đặt](docs/vi/huong-dan-cai-dat.md) | Cài đặt, nâng cấp, gỡ cài đặt |
-| [Hướng dẫn sử dụng](docs/vi/huong-dan-su-dung.md) | Quản lý hostname, cơ chế an toàn, xử lý sự cố |
-| [Changelog](CHANGELOG.md) | Lịch sử thay đổi theo Keep a Changelog |
-| [Đóng góp](CONTRIBUTING.md) | Quy trình đóng góp mã nguồn |
-| [Bảo mật](SECURITY.md) | Chính sách báo cáo lỗ hổng |
+| [Installation guide](docs/en/installation.md) | Install, upgrade, uninstall |
+| [Usage guide](docs/en/usage.md) | Hostname management, safety rules, troubleshooting |
+| [Changelog](CHANGELOG.md) | Change history (Keep a Changelog) |
+| [Contributing](CONTRIBUTING.md) | Contribution workflow |
+| [Security](SECURITY.md) | Vulnerability reporting policy |
 
-## Giấy phép
+## License
 
-Đây là **giấy phép nguồn-mở-có-điều-kiện** (source-available), **không phải** giấy phép mã nguồn mở:
+This is a **source-available** license, **not** an open-source license:
 
-- ✅ **Được phép**: cài đặt và vận hành nội bộ; sao chép; sửa đổi cho nội bộ; nghiên cứu, giáo dục.
-- ❌ **Bị cấm**: sử dụng thương mại; bán/bán lại; tái phân phối công khai; xoá dấu bản quyền; cấp phép lại.
+- **Allowed**: internal install and operation; copying; internal modification; research and education.
+- **Prohibited**: commercial use; selling/reselling; public redistribution; removing copyright notices; relicensing.
 
-Sử dụng thương mại cần giấy phép riêng: [info@photuesoftware.com](mailto:info@photuesoftware.com). Toàn văn: [LICENSE](LICENSE).
+Commercial use requires a separate license: [info@photuesoftware.com](mailto:info@photuesoftware.com). Full text: [LICENSE](LICENSE).
 
-## Bảo mật
+## Security
 
-Không mở issue công khai cho lỗ hổng. Báo cáo riêng tới **info@photuesoftware.com** với tiêu đề `[SECURITY]`. Xem [SECURITY.md](SECURITY.md).
+Do not open public issues for vulnerabilities. Report privately to **info@photuesoftware.com** with the subject `[SECURITY]`. See [SECURITY.md](SECURITY.md).
 
-## Hỗ trợ
+## Support
 
-| Kênh | Địa chỉ |
+| Channel | Address |
 |---|---|
 | GitHub Issues | [hitechcloudvn/ddns_admin_whitelist/issues](https://github.com/hitechcloudvn/ddns_admin_whitelist/issues) |
 | GitLab Issues | [gitlab.com/hitechcloudvn/ddns_admin_whitelist/-/issues](https://gitlab.com/hitechcloudvn/ddns_admin_whitelist/-/issues) |
-| Hỗ trợ thương mại | [info@photuesoftware.com](mailto:info@photuesoftware.com) |
+| Commercial support | [info@photuesoftware.com](mailto:info@photuesoftware.com) |
 
----
+**HiTechCloud** is the cloud infrastructure brand of Pho Tue Technology and Software Solutions JSC (Business Registration No. 0318222903), Ho Chi Minh City, Vietnam. Copyright © 2026, all rights reserved.
 
-<div align="center">
+## Project documents
 
-**HiTechCloud** — thương hiệu hạ tầng đám mây của **CÔNG TY CỔ PHẦN GIẢI PHÁP CÔNG NGHỆ VÀ PHẦN MỀM PHỔ TUỆ**
-
-Mã số doanh nghiệp 0318222903 · Thành phố Hồ Chí Minh, Việt Nam
-
-Copyright © 2026 Pho Tue Technology and Software Solutions JSC. All rights reserved.
-
-</div>
+[License](LICENSE) · [Notices](NOTICE.md) · [Security policy](SECURITY.md) · [Contributing](CONTRIBUTING.md) · [Code of conduct](CODE_OF_CONDUCT.md) · [Support](SUPPORT.md) · [Changelog](CHANGELOG.md)

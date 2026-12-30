@@ -101,4 +101,4 @@ Not yet — the module currently handles public IPv4 only (A records).
 
 ---
 
-[Documentation index](../../README.en.md#documentation) · [Installation guide](installation.md)
+[Documentation index](../../README.md#documentation) · [Installation guide](installation.md)

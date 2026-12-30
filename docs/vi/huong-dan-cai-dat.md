@@ -116,4 +116,4 @@ Chi tiết xử lý sự cố: [Hướng dẫn sử dụng — phần Xử lý s
 
 ---
 
-[Bảng tài liệu](../../README.md#tài-liệu) · [Hướng dẫn sử dụng](huong-dan-su-dung.md)
+[Bảng tài liệu](../../README.vi.md#tài-liệu) · [Hướng dẫn sử dụng](huong-dan-su-dung.md)

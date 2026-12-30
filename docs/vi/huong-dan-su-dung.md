@@ -101,4 +101,4 @@ Chưa — hiện tại module chỉ xử lý IPv4 công khai (A record).
 
 ---
 
-[Bảng tài liệu](../../README.md#tài-liệu) · [Hướng dẫn cài đặt](huong-dan-cai-dat.md)
+[Bảng tài liệu](../../README.vi.md#tài-liệu) · [Hướng dẫn cài đặt](huong-dan-cai-dat.md)
